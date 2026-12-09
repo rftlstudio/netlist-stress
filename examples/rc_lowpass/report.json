@@ -1,0 +1,163 @@
+{
+  "analysis": "ac",
+  "config": {
+    "analysis_settings": {
+      "points_per_decade": 200,
+      "start": 10,
+      "stop": 100000
+    },
+    "distribution": "uniform",
+    "fault_targets": [
+      "C1",
+      "R1"
+    ],
+    "faults_enabled": true,
+    "mc_samples": 200,
+    "seed": 0,
+    "tolerances": {
+      "C1": 0.1,
+      "R1": 0.05
+    }
+  },
+  "corners": {
+    "elements": 2,
+    "error_count": 0,
+    "fail_count": 2,
+    "runs": 4,
+    "skipped": false
+  },
+  "errors": [],
+  "faults": {
+    "coverage_percent": 100,
+    "detected": 8,
+    "enabled": true,
+    "errors": 4,
+    "matrix": {
+      "C1": {
+        "drift_down": {
+          "error": null,
+          "failed_measures": [
+            "fc"
+          ],
+          "status": "detected",
+          "values": {
+            "fc": 1243.4
+          }
+        },
+        "drift_up": {
+          "error": null,
+          "failed_measures": [
+            "fc"
+          ],
+          "status": "detected",
+          "values": {
+            "fc": 828.932
+          }
+        },
+        "open": {
+          "error": "Error: measure  fc  when(WHEN) : out of interval; missing measure: fc",
+          "failed_measures": [],
+          "status": "error",
+          "values": {}
+        },
+        "short": {
+          "error": "Error: measure  fc  when(WHEN) : out of interval; missing measure: fc",
+          "failed_measures": [],
+          "status": "error",
+          "values": {}
+        }
+      },
+      "R1": {
+        "drift_down": {
+          "error": null,
+          "failed_measures": [
+            "fc"
+          ],
+          "status": "detected",
+          "values": {
+            "fc": 1243.4
+          }
+        },
+        "drift_up": {
+          "error": null,
+          "failed_measures": [
+            "fc"
+          ],
+          "status": "detected",
+          "values": {
+            "fc": 828.932
+          }
+        },
+        "open": {
+          "error": "Error: measure  fc  when(WHEN) : out of interval; missing measure: fc",
+          "failed_measures": [],
+          "status": "error",
+          "values": {}
+        },
+        "short": {
+          "error": "Error: measure  fc  when(WHEN) : out of interval; missing measure: fc",
+          "failed_measures": [],
+          "status": "error",
+          "values": {}
+        }
+      }
+    },
+    "total": 8,
+    "undetected": 0
+  },
+  "measures": {
+    "fc": {
+      "corners": {
+        "fail_count": 2,
+        "max": 1163.41,
+        "max_combination": {
+          "C1": 9e-08,
+          "R1": 1520
+        },
+        "min": 861.228,
+        "min_combination": {
+          "C1": 1.1e-07,
+          "R1": 1680
+        }
+      },
+      "expr": null,
+      "judged": true,
+      "max": 1100,
+      "mc": {
+        "count": 200,
+        "fail_count": 33,
+        "max": 1153.69,
+        "mean": 993.646,
+        "min": 868.686,
+        "std": 66.8489
+      },
+      "meas": "ac fc WHEN vdb(out)=-3.0103",
+      "min": 900,
+      "nominal": 994.718
+    }
+  },
+  "monte_carlo": {
+    "error_count": 0,
+    "fail_count": 33,
+    "rule_of_three_upper_95": null,
+    "runs": 200
+  },
+  "name": "rc_lowpass_cutoff",
+  "ngspice_version": "******\n** ngspice-41 : Circuit level simulation program\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at https://ngspice.sourceforge.io/bugrep.html\n** Creation Date: Mar 25 2024   19:11:16\n******",
+  "nominal": {
+    "error": null,
+    "failed": false
+  },
+  "notes": [
+    "Fault simulation errors count as detected and are labeled error, with diagnostics; they do not change the tolerance verdict."
+  ],
+  "partial": false,
+  "schema_version": 1,
+  "tolerance_coverage": {
+    "eligible": 2,
+    "skipped": [],
+    "toleranced": 2
+  },
+  "tool_version": "0.1.0",
+  "verdict": "FRAGILE"
+}
