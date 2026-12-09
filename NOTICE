@@ -1,0 +1,11 @@
+netlist-stress
+Copyright 2026 netlist-stress contributors
+
+Code, tests, workflow, and documentation: Apache License 2.0 (LICENSE).
+Example netlists/specifications and recorded example report data:
+Creative Commons Attribution 4.0 International (LICENSE-DATA).
+
+Attribution for example data: netlist-stress contributors, netlist-stress
+examples, 2026, CC BY 4.0. These examples were authored for this repository;
+no third-party netlists are included. There is no generated dataset in PR 1.
+ngspice is an external dependency and is not distributed with this repository.
