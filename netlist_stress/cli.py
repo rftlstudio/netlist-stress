@@ -48,7 +48,19 @@ def main(argv=None):
     except (OSError, UnicodeError) as exc:
         print(f'ERROR: cannot write report: {exc}', file=sys.stderr)
         return 2
-    print(f"{report['verdict']}: {report['name']}")
+    qualifiers = []
+    if report.get('partial'):
+        coverage = report['tolerance_coverage']
+        qualifiers.append(f"partial: {coverage['toleranced']}/{coverage['eligible']} elements toleranced")
+    sweep_errors = [error for error in report.get('errors', [])
+                    if error['phase'] in ('corners', 'mc')]
+    if sweep_errors:
+        first = sweep_errors[0]
+        qualifiers.append(f"errors: corners={report['corners']['error_count']}, "
+                          f"MC={report['monte_carlo']['error_count']}; "
+                          f"first: {first['phase']}: {first['message']}")
+    detail = f" ({'; '.join(qualifiers)})" if qualifiers else ''
+    print(f"{report['verdict']}{detail}: {report['name']}")
     print(report['ngspice_version'])
     faults = report.get('faults', {})
     if faults.get('enabled'):

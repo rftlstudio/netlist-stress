@@ -67,3 +67,43 @@ def test_circuit_title_is_not_an_error():
     result = parse_output('Circuit: error amplifier with failed load\nvout = 3.2', {'out': 'vout'}, 0)
     assert result.error is None
     assert result.values == {'out': 3.2}
+
+
+@pytest.mark.parametrize('value,verdict,exit_code', [(3.3, 'PASS', 0), (5, 'FAIL', 1)])
+def test_partial_cli_and_markdown_preserve_verdict(make_spec, monkeypatch, capsys, tmp_path, value, verdict, exit_code):
+    from netlist_stress import cli
+    from netlist_stress.runner import RunResult
+    spec = make_spec('Title\nR1 a 0 {r}\nR2 a 0 {r}\nR3 a 0 1k\n.end\n')
+    monkeypatch.setattr(cli, 'load_spec', lambda path: spec)
+    monkeypatch.setattr(cli, 'Runner', lambda: SimpleNamespace(
+        version='test double', run=lambda spec, text: RunResult({'vout': value})))
+    md_path = tmp_path / 'report.md'
+    json_path = tmp_path / 'report.json'
+    assert main(['verify', 'unused.yaml', '--mc', '0', '--no-faults',
+                 '--md', str(md_path), '--json', str(json_path)]) == exit_code
+    assert capsys.readouterr().out.splitlines()[0] == f'{verdict} (partial: 1/3 elements toleranced): test'
+    assert json.loads(json_path.read_text())['partial'] is True
+    assert '**Verdict covers 1 of 3 eligible elements; skipped: R1, R2 (reasons below).**' in md_path.read_text(encoding='utf-8')
+
+
+@pytest.mark.parametrize('error_run,phase,counts', [
+    (0, 'nominal', None), (1, 'corners', 'corners=1, MC=0'), (5, 'mc', 'corners=0, MC=1'),
+])
+def test_cli_explains_sweep_errors(divider, monkeypatch, capsys, error_run, phase, counts):
+    from netlist_stress import cli
+    from netlist_stress.runner import RunResult
+    results = [RunResult({'vout': 3.3}) for _ in range(6)]
+    results[error_run] = RunResult(error='test convergence failure')
+    runs = iter(results)
+    monkeypatch.setattr(cli, 'load_spec', lambda path: divider)
+    monkeypatch.setattr(cli, 'Runner', lambda: SimpleNamespace(
+        version='test double', run=lambda spec, text: next(runs)))
+    assert main(['verify', 'unused.yaml', '--mc', '1', '--no-faults']) == 2
+    captured = capsys.readouterr()
+    first_line = captured.out.splitlines()[0]
+    if counts is not None:
+        assert first_line == (f'ERROR (errors: {counts}; first: {phase}: test convergence failure): '
+                              'divider_5v_to_3v3')
+    else:
+        assert first_line == 'ERROR: divider_5v_to_3v3'
+    assert f'ERROR [{phase}]: test convergence failure' in captured.err

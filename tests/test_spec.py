@@ -51,3 +51,25 @@ def test_duplicate_yaml_keys(tmp_path):
     path.write_text('name: one\nname: two\n')
     with pytest.raises(SpecError, match='duplicate YAML key'):
         load_spec(path)
+
+
+@pytest.mark.parametrize('tolerances,expected', [
+    ({'R': .05}, {'eligible': 2, 'toleranced': 1, 'skipped': ['R1']}),
+    ({'overrides': {'r1': .05}}, {'eligible': 1, 'toleranced': 0, 'skipped': ['R1']}),
+    ({'R': .05, 'overrides': {'r1': 0}}, {'eligible': 1, 'toleranced': 1, 'skipped': []}),
+    ({}, {'eligible': 0, 'toleranced': 0, 'skipped': []}),
+])
+def test_tolerance_coverage_after_overrides(make_spec, tolerances, expected):
+    spec = make_spec('Title\n.param rval=10k\nV1 in 0 5\nR1 in out {rval}\nR2 out 0 20k\n.end\n',
+                     tolerances=tolerances, fault_targets=[])
+    assert spec.tolerance_coverage == expected
+
+
+def test_coverage_includes_unsupported_top_level_devices_only(make_spec):
+    text = ('Title\nR1 a 0 rmodel 10k\nC1 a 0 100nF\n+ tc=0.01\nL1 a 0 1mH\n'
+            '.subckt cell a b\nRnested a b {rval}\n.ends cell\n.end\n')
+    spec = make_spec(text, tolerances={'R': .05, 'C': .1, 'L': .1}, fault_targets=[])
+    assert spec.tolerance_coverage == {'eligible': 3, 'toleranced': 1, 'skipped': ['C1', 'R1']}
+    assert any('Skipped R1' in note for note in spec.notes)
+    assert any('Skipped C1' in note for note in spec.notes)
+    assert any('cell/Rnested' in note for note in spec.notes)

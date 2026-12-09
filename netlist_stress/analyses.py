@@ -43,6 +43,8 @@ def verify(spec: Spec, runner: Runner, mc=DEFAULT_MC, seed=DEFAULT_SEED,
                    'tolerances': spec.tolerances, 'fault_targets': spec.fault_targets,
                    'faults_enabled': not no_faults, 'analysis_settings': spec.settings},
         'notes': notes, 'errors': errors, 'measures': {},
+        'tolerance_coverage': spec.tolerance_coverage,
+        'partial': bool(spec.tolerance_coverage['skipped']),
     }
     nominal = runner.run(spec, spec.netlist.render())
     if nominal.error:

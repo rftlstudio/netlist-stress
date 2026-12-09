@@ -104,6 +104,15 @@ targets. `--mc 0` disables sampling and `--no-faults` disables fault injection.
 Corners enumerate every endpoint combination up to ten toleranced elements;
 above ten, they are explicitly skipped while MC still runs. Each ngspice call
 has a 30-second timeout. Unbounded measures are reported without being judged.
+Numeric device values accept ngspice unit letters, such as `10kOhm`, `100nF`,
+and `4.7uH`; `1F` still means femto (1e-15).
+
+When eligible top-level elements cannot be edited (for example `{param}`
+values), JSON records `tolerance_coverage` and `partial: true`. The CLI shows
+how many eligible elements were toleranced, and Markdown highlights the skipped
+names under the verdict. Verdict words and exit codes stay unchanged. The two
+complete examples above have `partial: false` and unchanged measurement output.
+For corner/MC errors, the CLI line includes error counts and the first error.
 
 | Exit | Verdict | Meaning |
 | --- | --- | --- |

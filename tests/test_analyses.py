@@ -76,6 +76,8 @@ def test_no_targets_and_no_tolerances(make_spec):
     report = verify(spec, ConstantRunner(), mc=0)
     assert report['corners']['runs'] == 1
     assert report['faults']['coverage_percent'] is None
+    assert report['partial'] is False
+    assert report['tolerance_coverage'] == {'eligible': 0, 'toleranced': 0, 'skipped': []}
 
 
 def test_mc_detects_nonmonotonic_interior_failure(make_spec):

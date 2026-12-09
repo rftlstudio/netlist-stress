@@ -9,13 +9,13 @@ _SCALES = {
     "mil": 25.4e-6,
 }
 _LITERAL = re.compile(
-    r"([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(meg|mil|[fpnumkgt])?",
-    re.IGNORECASE,
+    r"([+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?)(meg|mil|[fpnumkgt])?[a-z]*",
+    re.IGNORECASE | re.ASCII,
 )
 
 
 def parse_value(value: str | int | float) -> float:
-    """Parse a plain numeric literal; reject expressions and unknown units."""
+    """Parse a SPICE literal, ignoring ASCII letters after the optional scale."""
     if isinstance(value, bool):
         raise ValueError("expected a SPICE numeric value, got boolean")
     match = _LITERAL.fullmatch(str(value).strip())

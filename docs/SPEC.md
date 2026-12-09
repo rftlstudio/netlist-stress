@@ -68,8 +68,17 @@ has no electrical acceptance constraints; its report explicitly says so.
 
 Numeric literals support signs, decimal points, scientific notation, and the
 case-insensitive SPICE suffixes `f p n u m k meg g t mil`. `1M` means 0.001;
-`1MEG` means 1,000,000; `1mil` means 25.4e-6. The parser rejects expressions and
-trailing unit words rather than interpreting them heuristically.
+`1MEG` means 1,000,000; `1mil` means 25.4e-6. Like ngspice, the parser reads a
+number, consumes an optional scale factor (`meg` and `mil` before single-letter
+scales), then ignores any remaining ASCII letters. Thus `10Ohm` is 10,
+`2kohm` is 2000, `100nF` is 1e-7, and `4.7uH` is 4.7e-6. Unit letters do not
+need to match the element kind; ngspice does not dimension-check them.
+
+**The `1F` trap:** `F` is the femto scale factor, so `1F` means **1e-15**, not
+one farad. `1mF` is 1e-3 because `m` supplies the scale and the remaining `F`
+is ignored. Use a bare `1` for a one-farad capacitor. Expressions (`{param}`),
+non-ASCII suffixes (such as `kΩ`), punctuation, and digits after suffix letters
+(such as `100nF2`) are rejected.
 
 Only top-level, two-terminal R/C/L lines with a plain numeric value are editable.
 Optional trailing `$` or `;` comments are preserved. A device with extra model
@@ -97,6 +106,33 @@ name or a duplicate name is an error. Unsupported selected values, such as
 `{param}`, are skipped with a note. Subcircuit passive names are listed in notes;
 they cannot be selected by a top-level override or target.
 
+Every verification report includes `tolerance_coverage`:
+
+- `eligible`: number of top-level R/C/L elements selected for a positive
+  tolerance by kind or override, including unsupported values/model syntax.
+  Overrides are applied first; a zero override intentionally opts an element out.
+- `toleranced`: number of those elements actually varied in the analyses.
+- `skipped`: names of eligible elements that could not be edited, sorted by
+  case-insensitive element name. Their reasons remain in `notes`.
+
+`partial` is true exactly when this skipped list is nonempty. It qualifies the
+existing verdict without changing its word or exit code. For example, a PASS
+with one editable and two unsupported eligible elements is printed as:
+
+```text
+PASS (partial: 1/3 elements toleranced): example
+```
+
+Markdown places a bold coverage and skipped-name line immediately below the
+verdict. Complete examples have `partial: false`. With no requested positive
+tolerances, both counts are zero and the skipped list is empty.
+
+This coverage is specifically about requested top-level passive tolerances.
+Subcircuits and included-file internals remain outside its denominator, with
+subcircuit skips still documented in notes. Fault-only skips do not set this
+flag. Corner-limit skips are reported separately. `partial: false` is not a
+claim that every possible circuit parameter or analysis has been covered.
+
 ## CLI and report contract
 
 ```text
@@ -116,7 +152,10 @@ matrix. Bounds and values use base units. Corner combinations contain actual
 element values, not multiplier signs. MC standard deviation is the population
 standard deviation of successful runs. Invalid runs do not enter statistics;
 error counts make that exclusion explicit. Any tolerance-analysis error yields
-`ERROR`. A setup failure writes a smaller `ERROR` report with a diagnostic and
+`ERROR`. When corner or MC runs error, the CLI verdict line also gives both
+error counts and the first sweep error; full diagnostics remain on stderr and
+in file reports. This does not change verdict precedence. A setup failure
+writes a smaller `ERROR` report with a diagnostic and
 an explicit unavailable version if ngspice could not be queried.
 
 JSON keys are sorted, numeric floats have six significant digits, UTF-8 files

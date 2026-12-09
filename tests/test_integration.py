@@ -17,6 +17,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_divider_known_answers(divider, runner):
     report = verify(divider, runner)
     assert report['verdict'] == 'FRAGILE'
+    assert report['partial'] is False
+    assert report['tolerance_coverage'] == {'eligible': 2, 'toleranced': 2, 'skipped': []}
     measure = report['measures']['vout']
     assert measure['nominal'] == pytest.approx(3.3333, rel=1e-3)
     assert measure['corners']['min'] == pytest.approx(3.2203, rel=1e-3)
@@ -109,3 +111,48 @@ def test_actual_missing_measure_is_error(make_spec, runner):
     report = verify(spec, runner, mc=0, no_faults=True)
     assert report['verdict'] == 'ERROR'
     assert any('missing measure' in error['message'] for error in report['errors'])
+
+
+@pytest.mark.parametrize('literal', [
+    '10Ohm', '2kohm', '100nF', '1mF', '1Meg', '1F', '10kOhm', '4.7uH', '2milOhm',
+])
+def test_literal_parser_matches_ngspice(literal, make_spec, runner):
+    from netlist_stress.units import parse_value
+    # A source passes the original literal straight to ngspice. Reading its
+    # voltage avoids resistance floors and independently exercises SPICE parsing.
+    spec = make_spec(f'Literal probe\nV1 out 0 DC {literal}\nR1 out 0 1k\n.end\n',
+                     tolerances={}, fault_targets=[], measures={'vout': {'expr': 'v(out)'}})
+    result = runner.run(spec, spec.netlist.render())
+    assert result.error is None
+    # No absolute tolerance: 1F must not accidentally pass as zero or one.
+    assert parse_value(literal) == pytest.approx(result.values['vout'], rel=1e-12, abs=0)
+
+
+def test_unit_suffix_and_parameter_repro(make_spec, runner, tmp_path, capsys):
+    from netlist_stress.cli import main
+    text = ('Review repro\n.param rval=20k\nV1 in 0 DC 5\nR1 in out 10kOhm\n'
+            'R2 out 0 {rval}\nC1 out 0 100nF\nRload out 0 1MEG\n.end\n')
+    spec = make_spec(text, tolerances={'R': .05, 'C': .1})
+    json_path, md_path = tmp_path / 'report.json', tmp_path / 'report.md'
+    assert main(['verify', str(tmp_path / 'spec.yaml'), '--mc', '5', '--no-faults',
+                 '--json', str(json_path), '--md', str(md_path)]) == 0
+    report = json.loads(json_path.read_text(encoding='utf-8'))
+    # At 5%, omitting R2's variation still passes this window, but is partial.
+    assert report['verdict'] == 'PASS'
+    assert report['partial'] is True
+    assert report['tolerance_coverage'] == {'eligible': 4, 'toleranced': 3, 'skipped': ['R2']}
+    assert set(report['config']['tolerances']) == {'R1', 'C1', 'RLOAD'}
+    assert report['measures']['vout']['corners']['max'] < 3.4
+    assert any('Skipped R2' in note and '{rval}' in note for note in report['notes'])
+    assert capsys.readouterr().out.splitlines()[0] == 'PASS (partial: 3/4 elements toleranced): test'
+    md = md_path.read_text(encoding='utf-8')
+    assert '**Verdict: PASS**\n\n**Verdict covers 3 of 4 eligible elements; skipped: R2 (reasons below).**' in md
+
+    # Resolving the same nominal R2 value exposes its tolerance contribution.
+    resolved = make_spec(text.replace('R2 out 0 {rval}', 'R2 out 0 20k'),
+                         tolerances={'R': .05, 'C': .1})
+    complete = verify(resolved, runner, mc=0, no_faults=True)
+    assert complete['verdict'] == 'FRAGILE'
+    assert complete['partial'] is False
+    assert complete['tolerance_coverage'] == {'eligible': 4, 'toleranced': 4, 'skipped': []}
+    assert complete['measures']['vout']['corners']['max'] > 3.4

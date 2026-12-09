@@ -151,7 +151,13 @@
   "notes": [
     "Fault simulation errors count as detected and are labeled error, with diagnostics; they do not change the tolerance verdict."
   ],
+  "partial": false,
   "schema_version": 1,
+  "tolerance_coverage": {
+    "eligible": 2,
+    "skipped": [],
+    "toleranced": 2
+  },
   "tool_version": "0.1.0",
   "verdict": "FRAGILE"
 }

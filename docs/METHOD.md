@@ -11,6 +11,11 @@ all `2^N` combinations. At `N = 0`, the single empty combination is nominal.
 At `N <= 10`, all corners run; above ten elements they are skipped with a note.
 The limit bounds the corner sweep at 1,024 runs; MC still runs after a skip.
 A PASS with skipped corners only describes the analyses actually performed.
+Uneditable eligible top-level elements also qualify the verdict: reports record
+`tolerance_coverage` and set `partial: true` when any such element is skipped.
+The CLI and Markdown make that limited coverage explicit. Eligibility uses the
+requested positive tolerance after overrides; intentionally zero-tolerance
+parts and subcircuit internals are outside this count. See [SPEC](SPEC.md).
 
 For a monotonic divider, endpoint corners bound the output. For a non-monotonic
 circuit, a worst case can occur inside the tolerance box; corner analysis can

@@ -16,7 +16,7 @@ def test_spice_suffixes(text, value):
     assert parse_value(format_value(value)) == pytest.approx(value)
 
 
-@pytest.mark.parametrize('text', ['{param}', '10kohm', 'nan', 'inf', '1e999', '1x', True])
+@pytest.mark.parametrize('text', ['{param}', '10kohm2', 'nan', 'inf', '1e999', '1x2', True, '10k\u03a9', '1\u212a', '1k\u017f', '1u\u0130', '100nF2', '1megOhm3', '10k Ohm'])
 def test_reject_unknown_values(text):
     with pytest.raises(ValueError):
         parse_value(text)
@@ -65,3 +65,22 @@ def test_fault_name_collision():
     changed = Netlist.parse(mutate(netlist, 'C1', 'short'))
     assert len(changed.elements) == 2
     assert 'R_NLS_FAULT_C1_' in changed.elements
+
+
+@pytest.mark.parametrize('literal,expected', [
+    ('10Ohm', 10), ('2kohm', 2000), ('100nF', 1e-7),
+    ('1mF', 1e-3), ('1Meg', 1e6), ('1F', 1e-15),
+    ('10kOhm', 10000), ('4.7uH', 4.7e-6), ('2milOhm', 50.8e-6),
+    ('1xyz', 1), ('2e3Ohm', 2000),
+])
+def test_trailing_unit_letters(literal, expected):
+    assert parse_value(literal) == pytest.approx(expected, rel=1e-12, abs=0)
+
+
+def test_unit_letters_remain_editable():
+    netlist = Netlist.parse('Title\nR1 in out 10kOhm\nC1 out 0 100nF\nL1 in 0 4.7uH\n.end\n')
+    assert all(element.value is not None for element in netlist.elements.values())
+    changed = Netlist.parse(netlist.render({'R1': 10500, 'C1': 110e-9, 'L1': 5e-6}))
+    assert changed.elements['R1'].value == 10500
+    assert changed.elements['C1'].value == pytest.approx(110e-9, rel=1e-12, abs=0)
+    assert changed.elements['L1'].value == pytest.approx(5e-6, rel=1e-12, abs=0)

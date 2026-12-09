@@ -83,6 +83,7 @@ class Spec:
     tolerances: dict[str, float]
     fault_targets: list[str]
     notes: list[str]
+    tolerance_coverage: dict
 
 
 def load_spec(path: str | Path) -> Spec:
@@ -184,9 +185,14 @@ def load_spec(path: str | Path) -> Spec:
         raise SpecError('fault_targets must be auto or a list of passive element names')
 
     notes, selected_tolerances, selected_targets = netlist.notes.copy(), {}, []
+    eligible, skipped = 0, []
     for key, element in sorted(netlist.elements.items()):
         tolerance = overrides.get(key, prefixes[element.kind])
+        if tolerance > 0:
+            eligible += 1
         if element.value is None:
+            if tolerance > 0:
+                skipped.append(element.name)
             if tolerance > 0 or key in targets:
                 notes.append(f'Skipped {element.name}: {element.reason}.')
             continue
@@ -197,4 +203,5 @@ def load_spec(path: str | Path) -> Spec:
     if not any(m.judged for m in measures.values()):
         notes.append('No measure has limits; values are reported but no specification constraint is judged.')
     return Spec(name, netlist, analysis, settings, measures,
-                selected_tolerances, selected_targets, notes)
+                selected_tolerances, selected_targets, notes,
+                {'eligible': eligible, 'toleranced': len(selected_tolerances), 'skipped': skipped})

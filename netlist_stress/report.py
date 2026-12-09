@@ -40,8 +40,13 @@ def _cell(value):
 
 
 def to_markdown(report):
-    lines = [f"# {report['name']}", '', f"**Verdict: {report['verdict']}**", '',
-             '## ngspice version', '', '```text', report['ngspice_version'], '```', '']
+    lines = [f"# {report['name']}", '', f"**Verdict: {report['verdict']}**", '']
+    if report.get('partial'):
+        coverage = report['tolerance_coverage']
+        skipped = ', '.join(coverage['skipped'])
+        lines += [f"**Verdict covers {coverage['toleranced']} of {coverage['eligible']} eligible elements; "
+                  f"skipped: {skipped} (reasons below).**", '']
+    lines += ['## ngspice version', '', '```text', report['ngspice_version'], '```', '']
     if 'config' in report:
         config = report['config']
         lines += [f"Analysis: {report['analysis']}; Monte Carlo: {config['mc_samples']} samples; seed: {config['seed']}; distribution: {config['distribution']}.", '']

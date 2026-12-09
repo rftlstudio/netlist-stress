@@ -159,7 +159,13 @@
   "notes": [
     "Undetected faults mean the specification is blind to those faults; they are not a bug in this tool."
   ],
+  "partial": false,
   "schema_version": 1,
+  "tolerance_coverage": {
+    "eligible": 2,
+    "skipped": [],
+    "toleranced": 2
+  },
   "tool_version": "0.1.0",
   "verdict": "FRAGILE"
 }
