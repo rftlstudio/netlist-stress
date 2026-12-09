@@ -1,0 +1,43 @@
+name: verifier
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ['3.10', '3.13']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Install
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ngspice
+          ngspice --version
+          python -m pip install -e '.[dev]'
+      - name: Test (integration tests required)
+        env:
+          NETLIST_STRESS_REQUIRE_NGSPICE: '1'
+        run: pytest
+      - name: Verify examples (FRAGILE is expected)
+        shell: bash
+        run: |
+          set +e
+          python -m netlist_stress verify examples/divider/spec.yaml --json reports/divider.json --md reports/divider.md
+          divider_status=$?
+          python -m netlist_stress verify examples/rc_lowpass/spec.yaml --json reports/rc_lowpass.json --md reports/rc_lowpass.md
+          rc_status=$?
+          set -e
+          test "$divider_status" -eq 1
+          test "$rc_status" -eq 1
+          python -c "import json; from pathlib import Path; reports = [json.loads(p.read_text()) for p in Path('reports').glob('*.json')]; assert len(reports) == 2; assert all(r['verdict'] == 'FRAGILE' for r in reports); assert json.loads(Path('reports/divider.json').read_text())['faults']['coverage_percent'] == 75"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: reports-python-${{ matrix.python-version }}
+          path: reports/
+          if-no-files-found: error

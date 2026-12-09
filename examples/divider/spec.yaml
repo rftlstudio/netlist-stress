@@ -1,0 +1,14 @@
+name: divider_5v_to_3v3
+netlist: divider.cir
+analysis: op
+tran: null
+ac: null
+tolerances:
+  R: 0.05
+  overrides: {}
+measures:
+  vout:
+    expr: "v(out)"
+    min: 3.0
+    max: 3.4
+fault_targets: auto

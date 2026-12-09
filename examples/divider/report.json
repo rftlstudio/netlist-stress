@@ -1,0 +1,165 @@
+{
+  "analysis": "op",
+  "config": {
+    "analysis_settings": {},
+    "distribution": "uniform",
+    "fault_targets": [
+      "R1",
+      "R2"
+    ],
+    "faults_enabled": true,
+    "mc_samples": 200,
+    "seed": 0,
+    "tolerances": {
+      "R1": 0.05,
+      "R2": 0.05
+    }
+  },
+  "corners": {
+    "elements": 2,
+    "error_count": 0,
+    "fail_count": 1,
+    "runs": 4,
+    "skipped": false
+  },
+  "errors": [],
+  "faults": {
+    "coverage_percent": 75,
+    "detected": 6,
+    "enabled": true,
+    "errors": 0,
+    "matrix": {
+      "R1": {
+        "drift_down": {
+          "error": null,
+          "failed_measures": [
+            "vout"
+          ],
+          "status": "detected",
+          "values": {
+            "vout": 3.57143
+          }
+        },
+        "drift_up": {
+          "error": null,
+          "failed_measures": [],
+          "status": "undetected",
+          "values": {
+            "vout": 3.125
+          }
+        },
+        "open": {
+          "error": null,
+          "failed_measures": [
+            "vout"
+          ],
+          "status": "detected",
+          "values": {
+            "vout": 1e-07
+          }
+        },
+        "short": {
+          "error": null,
+          "failed_measures": [
+            "vout"
+          ],
+          "status": "detected",
+          "values": {
+            "vout": 5
+          }
+        }
+      },
+      "R2": {
+        "drift_down": {
+          "error": null,
+          "failed_measures": [],
+          "status": "undetected",
+          "values": {
+            "vout": 3.07692
+          }
+        },
+        "drift_up": {
+          "error": null,
+          "failed_measures": [
+            "vout"
+          ],
+          "status": "detected",
+          "values": {
+            "vout": 3.52941
+          }
+        },
+        "open": {
+          "error": null,
+          "failed_measures": [
+            "vout"
+          ],
+          "status": "detected",
+          "values": {
+            "vout": 5
+          }
+        },
+        "short": {
+          "error": null,
+          "failed_measures": [
+            "vout"
+          ],
+          "status": "detected",
+          "values": {
+            "vout": 5e-07
+          }
+        }
+      }
+    },
+    "total": 8,
+    "undetected": 2
+  },
+  "measures": {
+    "vout": {
+      "corners": {
+        "fail_count": 1,
+        "max": 3.44262,
+        "max_combination": {
+          "R1": 9500,
+          "R2": 21000
+        },
+        "min": 3.22034,
+        "min_combination": {
+          "R1": 10500,
+          "R2": 19000
+        }
+      },
+      "expr": "v(out)",
+      "judged": true,
+      "max": 3.4,
+      "mc": {
+        "count": 200,
+        "fail_count": 13,
+        "max": 3.43006,
+        "mean": 3.33033,
+        "min": 3.23525,
+        "std": 0.0434544
+      },
+      "meas": null,
+      "min": 3,
+      "nominal": 3.33333
+    }
+  },
+  "monte_carlo": {
+    "error_count": 0,
+    "fail_count": 13,
+    "rule_of_three_upper_95": null,
+    "runs": 200
+  },
+  "name": "divider_5v_to_3v3",
+  "ngspice_version": "******\n** ngspice-41 : Circuit level simulation program\n** The U. C. Berkeley CAD Group\n** Copyright 1985-1994, Regents of the University of California.\n** Copyright 2001-2023, The ngspice team.\n** Please get your ngspice manual from https://ngspice.sourceforge.io/docs.html\n** Please file your bug-reports at https://ngspice.sourceforge.io/bugrep.html\n** Creation Date: Mar 25 2024   19:11:16\n******",
+  "nominal": {
+    "error": null,
+    "failed": false
+  },
+  "notes": [
+    "Undetected faults mean the specification is blind to those faults; they are not a bug in this tool."
+  ],
+  "schema_version": 1,
+  "tool_version": "0.1.0",
+  "verdict": "FRAGILE"
+}

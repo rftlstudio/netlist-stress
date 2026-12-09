@@ -1,0 +1,5 @@
+5 V to 3.3 V resistive divider
+V1 in 0 DC 5
+R1 in out 10k
+R2 out 0 20k
+.end
